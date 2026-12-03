@@ -1,0 +1,4 @@
+const CACHE='expedition-navigation-v17-shell-1'; const FILES=['./index.html','./nav.js','./nav.css','./icon.svg','./manifest.webmanifest'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith(new URL('./',self.location.href).pathname))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match(new URL('./index.html',self.location.href))));return;}if(FILES.some(f=>u.href===new URL(f,self.location.href).href))e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request)));});
